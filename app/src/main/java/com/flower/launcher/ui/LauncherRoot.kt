@@ -328,7 +328,29 @@ fun LauncherRoot(
     }
 
     fun uninstallApp(app: InstalledApp) {
-        launchIntent(Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}")))
+        val packageUri = Uri.parse("package:${app.packageName}")
+        val requested = runCatching {
+            val statusReceiver = android.app.PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent("com.flower.launcher.UNINSTALL_STATUS").setPackage(context.packageName),
+                android.app.PendingIntent.FLAG_IMMUTABLE or
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            context.packageManager.packageInstaller.uninstall(app.packageName, statusReceiver.intentSender)
+        }.isSuccess
+        if (requested) return
+        val candidates = listOf(
+            Intent(Intent.ACTION_DELETE, packageUri),
+            Intent(Intent.ACTION_UNINSTALL_PACKAGE, packageUri)
+                .putExtra(Intent.EXTRA_RETURN_RESULT, true),
+        )
+        for (intent in candidates) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(intent) }.isSuccess) return
+        }
+        Toast.makeText(context, "无法打开卸载界面，已打开应用信息", Toast.LENGTH_SHORT).show()
+        launchIntent(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
     }
 
     val customizedApps = remember(apps, appCustomizations.aliases) {
@@ -1389,6 +1411,12 @@ fun LauncherRoot(
                     },
                     onShowHiddenApps = { drawerHiddenOnly = true },
                     onShowAllApps = { drawerHiddenOnly = false },
+                    onShareApp = ::shareApp,
+                    onAppInfo = ::openAppInfo,
+                    onRenameApp = ::renameApp,
+                    onSetAppHidden = ::setAppHidden,
+                    onOpenAppStore = ::openAppStore,
+                    onUninstallApp = ::uninstallApp,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

@@ -27,6 +27,7 @@ data class LauncherPreferences(
     val drawerIconShape: Int = 2,
     val drawerBackgroundColor: Int = 0xFF1B0D24.toInt(),
     val drawerBackgroundOpacityPercent: Int = 65,
+    val appMenuWidthDp: Int = 280,
     val uiScalePercent: Int = 90,
 )
 
@@ -58,6 +59,7 @@ class LauncherPreferencesRepository(context: Context) {
         drawerIconShape = prefs.getInt(KEY_DRAWER_ICON_SHAPE, 2).coerceIn(0, 4),
         drawerBackgroundColor = prefs.getInt(KEY_DRAWER_BG_COLOR, 0xFF1B0D24.toInt()),
         drawerBackgroundOpacityPercent = prefs.getInt(KEY_DRAWER_BG_OPACITY, 65).coerceIn(0, 100),
+        appMenuWidthDp = prefs.getInt(KEY_APP_MENU_WIDTH, 280).coerceIn(200, 400),
         uiScalePercent = prefs.getInt(KEY_UI_SCALE, 90).coerceIn(70, 110),
     )
 
@@ -87,6 +89,7 @@ class LauncherPreferencesRepository(context: Context) {
             .putInt(KEY_DRAWER_ICON_SHAPE, value.drawerIconShape.coerceIn(0, 4))
             .putInt(KEY_DRAWER_BG_COLOR, value.drawerBackgroundColor)
             .putInt(KEY_DRAWER_BG_OPACITY, value.drawerBackgroundOpacityPercent.coerceIn(0, 100))
+            .putInt(KEY_APP_MENU_WIDTH, value.appMenuWidthDp.coerceIn(200, 400))
             .putInt(KEY_UI_SCALE, value.uiScalePercent.coerceIn(70, 110))
             .apply()
     }
@@ -117,6 +120,7 @@ class LauncherPreferencesRepository(context: Context) {
         const val KEY_DRAWER_ICON_SHAPE = "drawer_icon_shape"
         const val KEY_DRAWER_BG_COLOR = "drawer_background_color"
         const val KEY_DRAWER_BG_OPACITY = "drawer_background_opacity_percent"
+        const val KEY_APP_MENU_WIDTH = "app_menu_width_dp"
         const val KEY_UI_SCALE = "ui_scale_percent"
     }
 }

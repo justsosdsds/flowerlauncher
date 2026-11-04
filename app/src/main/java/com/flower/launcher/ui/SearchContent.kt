@@ -553,6 +553,7 @@ fun SearchContent(
                         labelSizeSp = drawerLabelSizeSp,
                         allowLabelWrap = drawerAllowLabelWrap,
                         verticalSpacingDp = drawerVerticalSpacingDp,
+                        menuWidthDp = launcherPreferences.appMenuWidthDp,
                         onAppSelected = onAppSelected,
                         onShareApp = onShareApp,
                         onAppInfo = onAppInfo,
@@ -586,6 +587,7 @@ fun SearchContent(
                         labelSizeSp = drawerLabelSizeSp,
                         allowLabelWrap = drawerAllowLabelWrap,
                         verticalSpacingDp = drawerVerticalSpacingDp,
+                        menuWidthDp = launcherPreferences.appMenuWidthDp,
                         onAppSelected = onAppSelected,
                         onShareApp = onShareApp,
                         onAppInfo = onAppInfo,
@@ -1032,6 +1034,7 @@ private fun AppGrid(
     labelSizeSp: Int,
     allowLabelWrap: Boolean,
     verticalSpacingDp: Int,
+    menuWidthDp: Int,
     onAppSelected: (InstalledApp) -> Unit,
     onShareApp: (InstalledApp) -> Unit,
     onAppInfo: (InstalledApp) -> Unit,
@@ -1070,6 +1073,7 @@ private fun AppGrid(
                 showLabels = showLabels,
                 labelSizeSp = labelSizeSp,
                 allowLabelWrap = allowLabelWrap,
+                menuWidthDp = menuWidthDp,
                 onClick = { onAppSelected(app) },
                 onShare = { onShareApp(app) },
                 onInfo = { onAppInfo(app) },
@@ -1092,6 +1096,7 @@ private fun SearchResultTile(
     showLabels: Boolean,
     labelSizeSp: Int,
     allowLabelWrap: Boolean,
+    menuWidthDp: Int,
     onClick: () -> Unit,
     onShare: () -> Unit,
     onInfo: () -> Unit,
@@ -1101,9 +1106,6 @@ private fun SearchResultTile(
     onUninstall: () -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
-    var showRenameDialog by remember { mutableStateOf(false) }
-    var showHideDialog by remember { mutableStateOf(false) }
-    var renameText by remember(app.label) { mutableStateOf(app.label) }
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -1135,162 +1137,18 @@ private fun SearchResultTile(
             }
         }
 
-        DropdownMenu(
+        AppContextMenu(
+            app = app,
+            isHidden = isHidden,
             expanded = showMenu,
-            onDismissRequest = { showMenu = false },
-            containerColor = Color(0xF20B0B0D),
-            shape = RoundedCornerShape(24.dp),
-        ) {
-            AppMenuHeader(
-                appName = app.label,
-                onShare = {
-                    showMenu = false
-                    onShare()
-                },
-                onInfo = {
-                    showMenu = false
-                    onInfo()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("编辑图标", color = OnHomePrimary) },
-                leadingIcon = { Icon(Icons.Default.Edit, null, tint = OnHomePrimary) },
-                onClick = { showMenu = false },
-                enabled = false,
-            )
-            DropdownMenuItem(
-                text = { Text("重命名", color = OnHomePrimary) },
-                leadingIcon = { Icon(Icons.Default.Edit, null, tint = OnHomePrimary) },
-                onClick = {
-                    showMenu = false
-                    renameText = app.label
-                    showRenameDialog = true
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(if (isHidden) "取消隐藏" else "隐藏", color = OnHomePrimary) },
-                leadingIcon = {
-                    Icon(
-                        if (isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        null,
-                        tint = OnHomePrimary,
-                    )
-                },
-                onClick = {
-                    showMenu = false
-                    if (isHidden) onSetHidden(false) else showHideDialog = true
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("Play Store", color = OnHomePrimary) },
-                leadingIcon = { Icon(Icons.Default.Storefront, null, tint = OnHomePrimary) },
-                onClick = {
-                    showMenu = false
-                    onOpenStore()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("卸载", color = Color(0xFFFF7A7A)) },
-                leadingIcon = { Icon(Icons.Default.DeleteOutline, null, tint = Color(0xFFFF7A7A)) },
-                onClick = {
-                    showMenu = false
-                    onUninstall()
-                },
-            )
-        }
-    }
-
-    if (showRenameDialog) {
-        AlertDialog(
-            onDismissRequest = { showRenameDialog = false },
-            title = { Text("重命名应用") },
-            text = {
-                OutlinedTextField(
-                    value = renameText,
-                    onValueChange = { renameText = it },
-                    singleLine = true,
-                    label = { Text("名称") },
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { showRenameDialog = false }) { Text("取消") }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val name = renameText.trim()
-                        onRename(name.ifBlank { null })
-                        showRenameDialog = false
-                    },
-                ) { Text("保存") }
-            },
-        )
-    }
-
-    if (showHideDialog) {
-        AlertDialog(
-            onDismissRequest = { showHideDialog = false },
-            title = { Text("您隐藏了一个应用") },
-            text = {
-                Column {
-                    Text("它将不会出现在你的应用页面或搜索结果中。")
-                    Spacer(Modifier.height(10.dp))
-                    Text("你可以在搜索页面设置中打开“在搜索结果中显示隐藏的应用”来访问隐藏应用。")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showHideDialog = false }) { Text("取消") }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onSetHidden(true)
-                        showHideDialog = false
-                    },
-                ) { Text("确定") }
-            },
-        )
-    }
-}
-
-@Composable
-private fun AppMenuHeader(
-    appName: String,
-    onShare: () -> Unit,
-    onInfo: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 18.dp, end = 10.dp, top = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = appName,
-            color = OnHomePrimary,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Icon(
-            imageVector = Icons.Default.Share,
-            contentDescription = "分享",
-            tint = OnHomePrimary,
-            modifier = Modifier
-                .size(38.dp)
-                .clickable(onClick = onShare)
-                .padding(7.dp),
-        )
-        Icon(
-            imageVector = Icons.Default.Info,
-            contentDescription = "应用信息",
-            tint = OnHomePrimary,
-            modifier = Modifier
-                .size(38.dp)
-                .clickable(onClick = onInfo)
-                .padding(7.dp),
+            menuWidthDp = menuWidthDp,
+            onDismiss = { showMenu = false },
+            onShare = onShare,
+            onInfo = onInfo,
+            onRename = onRename,
+            onSetHidden = onSetHidden,
+            onOpenStore = onOpenStore,
+            onUninstall = onUninstall,
         )
     }
 }

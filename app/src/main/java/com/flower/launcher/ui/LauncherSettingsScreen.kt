@@ -399,6 +399,18 @@ private fun AppsSettingsPage(
     SettingsNavRow(Icons.Default.Settings, "网格属性", "列数、图标大小、垂直间距、标签") {
         onOpenSection(LauncherSettingsSection.DrawerGrid, LauncherSettingsSection.Apps)
     }
+
+    SettingsSectionLabel("应用菜单")
+    StepperSetting(
+        "长按菜单宽度",
+        preferences.appMenuWidthDp,
+        200,
+        400,
+        step = 10,
+        suffix = " dp",
+    ) {
+        onChange(preferences.copy(appMenuWidthDp = it))
+    }
 }
 
 @Composable

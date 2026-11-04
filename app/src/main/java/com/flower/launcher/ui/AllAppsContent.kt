@@ -107,6 +107,12 @@ internal fun AllAppsContent(
     onOpenFullAppsSettings: () -> Unit,
     onShowHiddenApps: () -> Unit,
     onShowAllApps: () -> Unit,
+    onShareApp: (InstalledApp) -> Unit,
+    onAppInfo: (InstalledApp) -> Unit,
+    onRenameApp: (InstalledApp, String?) -> Unit,
+    onSetAppHidden: (InstalledApp, Boolean) -> Unit,
+    onOpenAppStore: (InstalledApp) -> Unit,
+    onUninstallApp: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showSheet by remember { mutableStateOf(false) }
@@ -272,7 +278,15 @@ internal fun AllAppsContent(
                                     labelSizeSp = preferences.drawerLabelSizeSp,
                                     allowLabelWrap = preferences.drawerAllowLabelWrap,
                                     iconShape = drawerShape,
+                                    isHidden = showHiddenOnly,
+                                    menuWidthDp = preferences.appMenuWidthDp,
                                     onClick = { onLaunchApp(entry.app) },
+                                    onShare = { onShareApp(entry.app) },
+                                    onInfo = { onAppInfo(entry.app) },
+                                    onRename = { name -> onRenameApp(entry.app, name) },
+                                    onSetHidden = { hidden -> onSetAppHidden(entry.app, hidden) },
+                                    onOpenStore = { onOpenAppStore(entry.app) },
+                                    onUninstall = { onUninstallApp(entry.app) },
                                 )
                             }
                         }
@@ -381,7 +395,15 @@ private fun DrawerAppTile(
     labelSizeSp: Int,
     allowLabelWrap: Boolean,
     iconShape: Shape,
+    isHidden: Boolean,
+    menuWidthDp: Int,
     onClick: () -> Unit,
+    onShare: () -> Unit,
+    onInfo: () -> Unit,
+    onRename: (String?) -> Unit,
+    onSetHidden: (Boolean) -> Unit,
+    onOpenStore: () -> Unit,
+    onUninstall: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -390,46 +412,64 @@ private fun DrawerAppTile(
         animationSpec = tween(durationMillis = if (pressed) 80 else 120),
         label = "drawerTileScale",
     )
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+    var showMenu by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onClick,
+                    onLongClick = { showMenu = true },
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val icon = app.icon
+            if (icon != null) {
+                Image(
+                    bitmap = icon,
+                    contentDescription = app.label,
+                    modifier = Modifier.size(iconSizeDp.dp).clip(iconShape),
+                )
+            } else {
+                Box(
+                    modifier = Modifier.size(iconSizeDp.dp).clip(iconShape).background(Color(0x33FFFFFF)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(app.label.take(1), color = OnHomePrimary, fontSize = (labelSizeSp + 8).sp, fontWeight = FontWeight.Bold)
+                }
             }
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val icon = app.icon
-        if (icon != null) {
-            Image(
-                bitmap = icon,
-                contentDescription = app.label,
-                modifier = Modifier.size(iconSizeDp.dp).clip(iconShape),
-            )
-        } else {
-            Box(
-                modifier = Modifier.size(iconSizeDp.dp).clip(iconShape).background(Color(0x33FFFFFF)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(app.label.take(1), color = OnHomePrimary, fontSize = (labelSizeSp + 8).sp, fontWeight = FontWeight.Bold)
+            if (showLabel) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    app.label,
+                    color = OnHomePrimary,
+                    fontSize = labelSizeSp.sp,
+                    maxLines = if (allowLabelWrap) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
-        if (showLabel) {
-            Spacer(Modifier.height(6.dp))
-            Text(
-                app.label,
-                color = OnHomePrimary,
-                fontSize = labelSizeSp.sp,
-                maxLines = if (allowLabelWrap) 2 else 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
-        }
+
+        AppContextMenu(
+            app = app,
+            isHidden = isHidden,
+            expanded = showMenu,
+            menuWidthDp = menuWidthDp,
+            onDismiss = { showMenu = false },
+            onShare = onShare,
+            onInfo = onInfo,
+            onRename = onRename,
+            onSetHidden = onSetHidden,
+            onOpenStore = onOpenStore,
+            onUninstall = onUninstall,
+        )
     }
 }
 
