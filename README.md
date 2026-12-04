@@ -66,6 +66,8 @@ FlowerLauncher 是一款以快速搜索、连续手势和个性化为核心的 A
 
 ### 欢迎共同开发
 
+参与方式与开发流程详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 我非常希望 FlowerLauncher 不只是我一个人的项目，而是一个由使用者和开发者共同探索、共同完善的项目。
 
 我相信，一个真正好用的 Android 桌面，需要来自不同用户的想法、经验和创造力。无论你擅长 Kotlin、Jetpack Compose、交互动画、性能优化、UI/UX 设计，还是仅仅对手机桌面有自己的想法，我都真诚欢迎你的参与。
@@ -99,6 +101,8 @@ Instead of navigating crowded icon grids, swipe down to search your installed ap
 Custom search targets forward queries to configured apps or websites; they do not provide unrestricted access to third-party app data.
 
 ### Contributing — Let's build FlowerLauncher together
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and development guidelines.
 
 I sincerely hope FlowerLauncher becomes more than a one-person project: a collaborative effort shaped by both users and developers.
 
