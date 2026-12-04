@@ -2,8 +2,9 @@
 
 **以搜索为核心的极简 Android 桌面启动器 | A search-first, minimalist Android launcher**
 
-[中文介绍](#中文介绍) · [共同开发](#欢迎共同开发) · [English](#english) · [Contributing](#contributing--lets-build-flowerlauncher-together) · [构建 / Build](#构建--build) · [反馈 / Issues](https://github.com/justsosdsds/flowerlauncher/issues)
+[中文介绍](#中文介绍) · [共同开发](#欢迎共同开发) · [English](#english) · [Contributing](#contributing--lets-build-flowerlauncher-together) · [构建 / Build](#构建--build) · [反馈 / Issues](https://github.com/justsosdsds/flowerlauncher/issues) · [许可证 / License](#开源许可证--license)
 
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)
@@ -152,3 +153,14 @@ The project is under active development. Gesture behavior, keyboard handling, an
 
 If you are looking for a minimalist Android launcher with Spotlight-style search, custom deep-link shortcuts, and interactive gesture animations, try FlowerLauncher and share your feedback.
 
+## 开源许可证 / License
+
+FlowerLauncher 采用 [GNU General Public License v3.0（GPL-3.0-only）](LICENSE) 开源许可证。
+
+我们欢迎自由使用、学习、修改和分发 FlowerLauncher，包括商业使用。如果你向他人分发受 GPL-3.0 约束的原版或修改版软件，必须遵守许可证规定，包括保留版权及许可证声明，并按要求提供相应源代码。仅在私人范围内修改和使用不要求公开修改内容。
+
+我们希望通过 GPL-3.0 让社区共同积累的改进保持开放，让更多用户和开发者受益。欢迎通过 Issue 和 Pull Request 分享改进，但许可证并不强制将修改提交给原仓库。
+
+FlowerLauncher is licensed under the [GNU General Public License v3.0 (GPL-3.0-only)](LICENSE). You are free to use, study, modify, and redistribute the software, including for commercial purposes, subject to the license conditions. Distribution of covered original or modified software must comply with GPLv3, including preservation of notices and provision of corresponding source code as required. Private modifications need not be published. Contributions back to this repository are encouraged, not required by the license.
+
+Third-party components remain subject to their respective licenses. See [LICENSE](LICENSE) for the full license terms.
