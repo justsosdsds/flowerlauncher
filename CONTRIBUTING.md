@@ -42,7 +42,13 @@ Thank you for helping improve FlowerLauncher! Contributions from users, develope
 
 ### 社区交流
 
-尊重不同观点，围绕问题本身讨论。欢迎初次贡献者，也欢迎指出现有设计的不足。请仅提交自己有权提供的内容；项目的许可证尚待明确，贡献指南不替代许可证，也不授予额外的软件使用权。
+尊重不同观点，围绕问题本身讨论。欢迎初次贡献者，也欢迎指出现有设计的不足。请仅提交自己有权提供的内容。
+
+### 贡献授权
+
+FlowerLauncher 使用 [GPL-3.0-only](LICENSE) 许可证。提交贡献即表示你同意将你的贡献按照项目相同的许可证提供，并确认自己有权这样做。请遵守第三方代码、素材和依赖的许可证要求，保留必要的版权及授权声明，不要提交与项目许可证不兼容的内容。
+
+GPL-3.0 允许使用、修改和商业分发；分发受其约束的修改版时，需按照许可证要求提供对应源代码。欢迎将改进提交给本仓库，但并非强制要求。完整条款请参阅 [LICENSE](LICENSE)。
 
 ## English
 
@@ -73,7 +79,13 @@ Include your device model, Android version, FlowerLauncher version or commit SHA
 - Do not commit build outputs, APKs, archives, local settings, private logs, signing keys, or credentials.
 - Clearly disclose any tests that could not be run.
 
-Treat fellow contributors with respect. Beginners are welcome. Only contribute material you are authorized to share. The project's license has not yet been specified; this guide does not grant additional software usage rights.
+Treat fellow contributors with respect. Beginners are welcome. Only contribute material you are authorized to share.
+
+### Contribution licensing
+
+FlowerLauncher is licensed under [GPL-3.0-only](LICENSE). By submitting a contribution, you agree to license your contribution under the same license and confirm that you have the right to do so. Respect third-party licenses, preserve required notices, and do not submit material with incompatible licensing terms.
+
+GPLv3 permits use, modification, and commercial distribution, subject to its conditions. Distribution of covered modified software requires provision of corresponding source code as specified by the license. Contributions back to this repository are welcome but not mandatory under GPLv3. See [LICENSE](LICENSE) for the full terms.
 
 ## 构建与测试 / Build and test
 
