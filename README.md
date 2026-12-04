@@ -2,7 +2,7 @@
 
 **以搜索为核心的极简 Android 桌面启动器 | A search-first, minimalist Android launcher**
 
-[中文介绍](#中文介绍) · [English](#english) · [构建 / Build](#构建--build) · [反馈 / Issues](https://github.com/justsosdsds/flowerlauncher/issues)
+[中文介绍](#中文介绍) · [共同开发](#欢迎共同开发) · [English](#english) · [Contributing](#contributing--lets-build-flowerlauncher-together) · [构建 / Build](#构建--build) · [反馈 / Issues](https://github.com/justsosdsds/flowerlauncher/issues)
 
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin&logoColor=white)
@@ -64,6 +64,22 @@ FlowerLauncher 是一款以快速搜索、连续手势和个性化为核心的 A
 - 希望在一个入口配置多个搜索引擎、网站及应用深度链接的人。
 - 希望细粒度调整桌面、搜索框和应用抽屉外观的人。
 
+### 欢迎共同开发
+
+我非常希望 FlowerLauncher 不只是我一个人的项目，而是一个由使用者和开发者共同探索、共同完善的项目。
+
+我相信，一个真正好用的 Android 桌面，需要来自不同用户的想法、经验和创造力。无论你擅长 Kotlin、Jetpack Compose、交互动画、性能优化、UI/UX 设计，还是仅仅对手机桌面有自己的想法，我都真诚欢迎你的参与。
+
+你可以通过以下方式参与：
+
+- 在 [Issues](https://github.com/justsosdsds/flowerlauncher/issues) 中提出功能建议、反馈 Bug 或分享使用体验。
+- 参与交互设计、搜索功能、手势动画、性能与兼容性等方面的讨论和改进。
+- Fork 仓库并提交 [Pull Request](https://github.com/justsosdsds/flowerlauncher/pulls)，共同完善代码、文档和翻译。
+
+即使只是一条建议、一个小修复，也有价值。不需要是资深开发者才有资格参与。
+
+**我期待的不仅是更多人使用 FlowerLauncher，更希望有更多人参与塑造它。让我们一起做出一款真正好用、自由且有独特交互体验的 Android 桌面。**
+
 ## English
 
 FlowerLauncher is a **search-first Android home screen replacement** featuring iOS-inspired Spotlight search, fluid gesture-driven transitions, a minimalist home screen, and customizable search shortcuts.
@@ -81,6 +97,20 @@ Instead of navigating crowded icon grids, swipe down to search your installed ap
 - **Visual personalization:** wallpaper blur, background dimming, translucent surfaces, adjustable search bar appearance, and global UI scaling.
 
 Custom search targets forward queries to configured apps or websites; they do not provide unrestricted access to third-party app data.
+
+### Contributing — Let's build FlowerLauncher together
+
+I sincerely hope FlowerLauncher becomes more than a one-person project: a collaborative effort shaped by both users and developers.
+
+Whether you work with Kotlin, Jetpack Compose, gesture animations, performance optimization, UI/UX design, or simply have ideas about how an Android launcher should work, your contribution is welcome.
+
+- Share feature ideas, bug reports, and feedback through [Issues](https://github.com/justsosdsds/flowerlauncher/issues).
+- Help improve search, gesture interactions, animations, performance, accessibility, and device compatibility.
+- Fork the repository and submit a [Pull Request](https://github.com/justsosdsds/flowerlauncher/pulls) to improve the code, documentation, or translations.
+
+Every contribution matters, however small. You do not need to be an experienced developer to participate.
+
+**I hope not only that more people use FlowerLauncher, but also that more people help shape its future. Together, we can build a genuinely useful, customizable Android launcher with a distinctive interaction experience.**
 
 ## 安装 / Installation
 
