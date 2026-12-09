@@ -121,9 +121,7 @@ fun LauncherRoot(
     val uiScale = launcherPreferences.uiScalePercent.coerceIn(70, 110) / 100f
     var showLauncherSettings by remember { mutableStateOf(false) }
     var launcherSettingsInitialSection by remember { mutableStateOf<LauncherSettingsSection?>(null) }
-    var drawerHiddenOnly by remember { mutableStateOf(false) }
     var launcherSettingsFromDrawerSheet by remember { mutableStateOf(false) }
-    var drawerSheetRequest by remember { mutableIntStateOf(0) }
     var drawerSortMode by remember {
         mutableStateOf(
             runCatching { DrawerSortMode.valueOf(launcherPreferences.drawerSortMode) }
@@ -237,14 +235,6 @@ fun LauncherRoot(
         settingsState.launcher = value
     }
 
-    fun setAppHidden(app: InstalledApp, hidden: Boolean) {
-        appCustomizations = appCustomizationRepository.setHidden(
-            current = appCustomizations,
-            componentKey = app.componentKey,
-            hidden = hidden,
-        )
-    }
-
     fun setAppBlocked(app: InstalledApp, blocked: Boolean) {
         appCustomizations = appCustomizationRepository.setBlocked(
             current = appCustomizations,
@@ -329,23 +319,12 @@ fun LauncherRoot(
 
     fun uninstallApp(app: InstalledApp) {
         val packageUri = Uri.parse("package:${app.packageName}")
-        val requested = runCatching {
-            val statusReceiver = android.app.PendingIntent.getBroadcast(
-                context,
-                0,
-                Intent("com.flower.launcher.UNINSTALL_STATUS").setPackage(context.packageName),
-                android.app.PendingIntent.FLAG_IMMUTABLE or
-                    android.app.PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            context.packageManager.packageInstaller.uninstall(app.packageName, statusReceiver.intentSender)
-        }.isSuccess
-        if (requested) return
-        val candidates = listOf(
+        val attempts = listOf(
             Intent(Intent.ACTION_DELETE, packageUri),
             Intent(Intent.ACTION_UNINSTALL_PACKAGE, packageUri)
                 .putExtra(Intent.EXTRA_RETURN_RESULT, true),
         )
-        for (intent in candidates) {
+        for (intent in attempts) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (runCatching { context.startActivity(intent) }.isSuccess) return
         }
@@ -360,24 +339,12 @@ fun LauncherRoot(
         }
     }
     val blockedComponentKeys = appCustomizations.blockedComponentKeys
-    val visibleApps = remember(customizedApps, appCustomizations.hiddenComponentKeys, blockedComponentKeys) {
-        customizedApps.filterNot {
-            it.componentKey in appCustomizations.hiddenComponentKeys || it.componentKey in blockedComponentKeys
-        }
-    }
-    val hiddenDrawerApps = remember(customizedApps, appCustomizations.hiddenComponentKeys, blockedComponentKeys) {
-        customizedApps.filter {
-            it.componentKey in appCustomizations.hiddenComponentKeys && it.componentKey !in blockedComponentKeys
-        }
-    }
-    val searchApps = if (searchPreferences.showHiddenApps) {
+    val visibleApps = remember(customizedApps, blockedComponentKeys) {
         customizedApps.filterNot { it.componentKey in blockedComponentKeys }
-    } else {
-        visibleApps
     }
+    val searchApps = visibleApps
     // Keep prepared order/index data alive while the drawer itself is uncomposed.
     val visibleDrawerCatalog = remember(visibleApps) { AppDrawerCatalog(visibleApps) }
-    val hiddenDrawerCatalog = remember(hiddenDrawerApps) { AppDrawerCatalog(hiddenDrawerApps) }
 
     // V34: Search, Home and All Apps share one signed vertical position.
     //   -1f = All Apps, 0f = Home, +1f = Search.
@@ -482,21 +449,17 @@ fun LauncherRoot(
     fun closeSearch() = settleTo(VerticalPage.Home)
     fun closeDrawer() = settleTo(VerticalPage.Home)
 
-    // Backing out of the full-screen settings that were opened from the drawer's
-    // half-screen sheet returns to that drawer sheet instead of the settings home.
-    fun returnToDrawerSheet() {
+    // Backing out of settings opened from the drawer returns to the app drawer.
+    fun returnToDrawer() {
         showLauncherSettings = false
         launcherSettingsInitialSection = null
         launcherSettingsFromDrawerSheet = false
-        drawerHiddenOnly = false
-        drawerSheetRequest++
         settleTo(VerticalPage.AllApps)
     }
 
     fun resetDrawerImmediately() {
         drawerFlingJob?.cancel()
         scope.launch { verticalTransition.reset() }
-        drawerHiddenOnly = false
     }
 
     LaunchedEffect(resetSignal) {
@@ -504,7 +467,6 @@ fun LauncherRoot(
             gestureCoordinator.reset()
             homePageRequest = homePageRequest.navigateTo(settingsState.home.defaultHomePage)
             verticalTransition.reset()
-            drawerHiddenOnly = false
             // The system Home gesture (the bottom "pill"/white bar) delivers a new
             // HOME intent while we are already the home activity. Treat it as
             // "go home": dismiss every transient overlay so the launcher returns to
@@ -1267,7 +1229,6 @@ fun LauncherRoot(
             ) {
                 SearchContent(
                     apps = searchApps,
-                    hiddenComponentKeys = appCustomizations.hiddenComponentKeys,
                     preferences = searchPreferences,
                     launcherPreferences = launcherPreferences,
                     imePresentationReady = searchImePresentationReady,
@@ -1302,7 +1263,7 @@ fun LauncherRoot(
                     onShareApp = ::shareApp,
                     onAppInfo = ::openAppInfo,
                     onRenameApp = ::renameApp,
-                    onSetAppHidden = ::setAppHidden,
+                    onSetAppBlocked = ::setAppBlocked,
                     onOpenAppStore = ::openAppStore,
                     onUninstallApp = ::uninstallApp,
                     onOpenSettings = { showSearchSettings = true },
@@ -1370,9 +1331,7 @@ fun LauncherRoot(
                     },
             ) {
                 AllAppsContent(
-                    catalog = if (drawerHiddenOnly) hiddenDrawerCatalog else visibleDrawerCatalog,
-                    showHiddenOnly = drawerHiddenOnly,
-                    openSheetRequest = drawerSheetRequest,
+                    catalog = visibleDrawerCatalog,
                     sortMode = drawerSortMode,
                     preferences = launcherPreferences,
                     gridState = drawerGridState,
@@ -1382,26 +1341,15 @@ fun LauncherRoot(
                     // taps, long-presses, the header controls and alphabet index remain
                     // interactive because only LazyVerticalGrid's native scroll is gated.
                     nativeGridScrollEnabled = false,
-                    onSortModeChange = { mode ->
-                        drawerSortMode = mode
-                        updateLauncherPreferences(launcherPreferences.copy(drawerSortMode = mode.name))
-                    },
                     onLaunchApp = { app ->
                         resetDrawerImmediately()
                         onLaunchApp(app)
                     },
                     onOpenSearch = {
-                        drawerHiddenOnly = false
                         scope.launch {
                             verticalTransition.reset()
                             openSearch()
                         }
-                    },
-                    onOpenDrawerSettings = {
-                        resetDrawerImmediately()
-                        launcherSettingsInitialSection = LauncherSettingsSection.Apps
-                        launcherSettingsFromDrawerSheet = true
-                        showLauncherSettings = true
                     },
                     onOpenFullAppsSettings = {
                         resetDrawerImmediately()
@@ -1409,12 +1357,10 @@ fun LauncherRoot(
                         launcherSettingsFromDrawerSheet = true
                         showLauncherSettings = true
                     },
-                    onShowHiddenApps = { drawerHiddenOnly = true },
-                    onShowAllApps = { drawerHiddenOnly = false },
                     onShareApp = ::shareApp,
                     onAppInfo = ::openAppInfo,
                     onRenameApp = ::renameApp,
-                    onSetAppHidden = ::setAppHidden,
+                    onSetAppBlocked = ::setAppBlocked,
                     onOpenAppStore = ::openAppStore,
                     onUninstallApp = ::uninstallApp,
                     modifier = Modifier.fillMaxSize(),
@@ -1448,7 +1394,6 @@ fun LauncherRoot(
                     searchPreferences = searchPreferences,
                     launcherPreferences = launcherPreferences,
                     apps = customizedApps,
-                    hiddenComponentKeys = appCustomizations.hiddenComponentKeys,
                     searchTargets = searchTargets,
                     onSearchTargetsChange = ::updateSearchTargets,
                     searchGroups = searchGroups,
@@ -1462,14 +1407,13 @@ fun LauncherRoot(
                         launcherSettingsFromDrawerSheet = false
                     },
                     onReturnToCaller = if (launcherSettingsFromDrawerSheet) {
-                        { returnToDrawerSheet() }
+                        { returnToDrawer() }
                     } else {
                         null
                     },
                     onHomeChange = ::updateHomePreferences,
                     onSearchChange = ::updateSearchPreferences,
                     onLauncherChange = ::updateLauncherPreferences,
-                    onSetAppHidden = ::setAppHidden,
                     onOpenWallpaper = {
                         showLauncherSettings = false
                         launcherSettingsInitialSection = null

@@ -311,13 +311,6 @@ private fun SearchSettingsRoot(
 
         Divider(color = Color.White.copy(alpha = 0.10f))
 
-        ToggleRow(
-            icon = Icons.Default.Visibility,
-            title = "在搜索结果中显示隐藏的应用",
-            checked = preferences.showHiddenApps,
-            onCheckedChange = { onChange(preferences.copy(showHiddenApps = it)) },
-        )
-
         SettingRow(
             icon = Icons.Default.Storefront,
             title = "搜索目标",

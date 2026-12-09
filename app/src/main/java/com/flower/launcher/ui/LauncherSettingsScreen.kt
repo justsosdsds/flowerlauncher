@@ -102,8 +102,6 @@ enum class LauncherSettingsSection {
     Dock,
     CategoryBar,
     Screen,
-    Security,
-    HiddenApps,
     Backup,
     PageManager,
     MultiDisplay,
@@ -129,7 +127,6 @@ fun LauncherSettingsScreen(
     searchPreferences: SearchPreferences,
     launcherPreferences: LauncherPreferences,
     apps: List<InstalledApp>,
-    hiddenComponentKeys: Set<String>,
     initialSection: LauncherSettingsSection? = null,
     onClose: () -> Unit,
     onReturnToCaller: (() -> Unit)? = null,
@@ -142,7 +139,6 @@ fun LauncherSettingsScreen(
     onSearchGroupsChange: (List<SearchTargetGroup>) -> Unit = {},
     blockedComponentKeys: Set<String> = emptySet(),
     onSetAppBlocked: (InstalledApp, Boolean) -> Unit = { _, _ -> },
-    onSetAppHidden: (InstalledApp, Boolean) -> Unit,
     onOpenWallpaper: () -> Unit,
     onAddFolder: () -> Unit,
     onAddWidget: () -> Unit,
@@ -221,8 +217,6 @@ fun LauncherSettingsScreen(
             LauncherSettingsSection.Dock -> CatalogSettingsPage(dockCatalog())
             LauncherSettingsSection.CategoryBar -> CatalogSettingsPage(categoryBarCatalog())
             LauncherSettingsSection.Screen -> CatalogSettingsPage(screenCatalog())
-            LauncherSettingsSection.Security -> SecuritySettingsPage(::open)
-            LauncherSettingsSection.HiddenApps -> HiddenAppsSettingsPage(apps, hiddenComponentKeys, onSetAppHidden)
             LauncherSettingsSection.Backup -> CatalogSettingsPage(backupCatalog())
             LauncherSettingsSection.PageManager -> PageManagerSettingsPage(homePreferences, onHomeChange)
             LauncherSettingsSection.MultiDisplay -> CatalogSettingsPage(multiDisplayCatalog())
@@ -255,7 +249,6 @@ private fun SettingsHome(onOpenSection: (LauncherSettingsSection) -> Unit) {
     SettingsSectionLabel("其他")
     SettingsNavRow(Icons.Default.Folder, "文件夹", "沉浸式、颜色、列数、图标和标签") { onOpenSection(LauncherSettingsSection.Folders) }
     SettingsNavRow(Icons.Default.Widgets, "小部件", "主题、圆角和字体") { onOpenSection(LauncherSettingsSection.Widgets) }
-    SettingsNavRow(Icons.Default.Lock, "安全与隐私", "PIN、指纹、隐藏应用、数据分享") { onOpenSection(LauncherSettingsSection.Security) }
     SettingsNavRow(Icons.Default.Info, "版本信息", "版本、设备、许可、致谢和系统快捷项") { onOpenSection(LauncherSettingsSection.About) }
 }
 
@@ -631,33 +624,6 @@ private fun WidgetSettingsPage(onAddWidget: () -> Unit) {
 }
 
 @Composable
-private fun SecuritySettingsPage(onOpenSection: (LauncherSettingsSection, LauncherSettingsSection?) -> Unit) {
-    SettingsSectionLabel("安全与隐私")
-    SettingsNavRow(Icons.Default.Lock, "管理隐藏应用", "应用列表 + 搜索 + 隐藏 / 显示") { onOpenSection(LauncherSettingsSection.HiddenApps, LauncherSettingsSection.Security) }
-}
-
-@Composable
-private fun HiddenAppsSettingsPage(
-    apps: List<InstalledApp>,
-    hiddenComponentKeys: Set<String>,
-    onSetAppHidden: (InstalledApp, Boolean) -> Unit,
-) {
-    SettingsSectionLabel("隐藏应用")
-    Text("隐藏的应用默认不会出现在主页和搜索结果中；搜索设置可以选择重新显示。", color = OnHomeSecondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-    apps.sortedBy { it.label.lowercase() }.forEach { app ->
-        val hidden = app.componentKey in hiddenComponentKeys
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconOrFallback(app = app, size = 42.dp, fallbackFontSize = 15.sp)
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(app.label, color = OnHomePrimary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(app.packageName, color = OnHomeSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Switch(checked = hidden, onCheckedChange = { onSetAppHidden(app, it) })
-        }
-    }
-}
-
-@Composable
 private fun FeedSettingsPage(onOpenSection: (LauncherSettingsSection, LauncherSettingsSection?) -> Unit) {
     SettingsSectionLabel("Your Feed / RSS")
     CatalogRows(feedCatalog())
@@ -1006,8 +972,6 @@ private fun sectionTitle(section: LauncherSettingsSection?): String = when (sect
     LauncherSettingsSection.Dock -> "Dock"
     LauncherSettingsSection.CategoryBar -> "分类栏"
     LauncherSettingsSection.Screen -> "屏幕"
-    LauncherSettingsSection.Security -> "安全与隐私"
-    LauncherSettingsSection.HiddenApps -> "隐藏应用"
     LauncherSettingsSection.Backup -> "备份与还原"
     LauncherSettingsSection.PageManager -> "页面管理"
     LauncherSettingsSection.MultiDisplay -> "多显示设置"

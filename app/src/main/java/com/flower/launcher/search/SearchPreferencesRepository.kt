@@ -4,7 +4,6 @@ import android.content.Context
 
 data class SearchPreferences(
     val provider: String = "Baidu",
-    val showHiddenApps: Boolean = false,
     val launchContactsCount: Int = 2,
     val launchAppsCount: Int = 4,
     val contactsEnabled: Boolean = true,
@@ -31,7 +30,6 @@ class SearchPreferencesRepository(context: Context) {
 
     fun load(): SearchPreferences = SearchPreferences(
         provider = prefs.getString(KEY_PROVIDER, "Baidu") ?: "Baidu",
-        showHiddenApps = prefs.getBoolean(KEY_SHOW_HIDDEN, false),
         launchContactsCount = prefs.getInt(KEY_LAUNCH_CONTACTS, 2).coerceIn(0, 8),
         launchAppsCount = prefs.getInt(KEY_LAUNCH_APPS, 4).coerceIn(0, 12),
         contactsEnabled = prefs.getBoolean(KEY_CONTACTS, true),
@@ -63,7 +61,6 @@ class SearchPreferencesRepository(context: Context) {
     fun save(value: SearchPreferences) {
         prefs.edit()
             .putString(KEY_PROVIDER, value.provider)
-            .putBoolean(KEY_SHOW_HIDDEN, value.showHiddenApps)
             .putInt(KEY_LAUNCH_CONTACTS, value.launchContactsCount)
             .putInt(KEY_LAUNCH_APPS, value.launchAppsCount)
             .putBoolean(KEY_CONTACTS, value.contactsEnabled)
@@ -89,7 +86,6 @@ class SearchPreferencesRepository(context: Context) {
     private companion object {
         const val PREFS = "flower_search_settings"
         const val KEY_PROVIDER = "provider"
-        const val KEY_SHOW_HIDDEN = "show_hidden_apps"
         const val KEY_LAUNCH_CONTACTS = "launch_contacts_count"
         const val KEY_LAUNCH_APPS = "launch_apps_count"
         const val KEY_CONTACTS = "contacts_enabled"

@@ -133,7 +133,6 @@ import kotlin.math.ceil
 @Composable
 fun SearchContent(
     apps: List<InstalledApp>,
-    hiddenComponentKeys: Set<String>,
     preferences: SearchPreferences,
     launcherPreferences: LauncherPreferences,
     imePresentationReady: Boolean,
@@ -147,7 +146,7 @@ fun SearchContent(
     onShareApp: (InstalledApp) -> Unit,
     onAppInfo: (InstalledApp) -> Unit,
     onRenameApp: (InstalledApp, String?) -> Unit,
-    onSetAppHidden: (InstalledApp, Boolean) -> Unit,
+    onSetAppBlocked: (InstalledApp, Boolean) -> Unit,
     onOpenAppStore: (InstalledApp) -> Unit,
     onUninstallApp: (InstalledApp) -> Unit,
     onOpenSettings: () -> Unit,
@@ -545,7 +544,6 @@ fun SearchContent(
                     SectionLabel("应用")
                     AppGrid(
                         apps = launchApps,
-                        hiddenComponentKeys = hiddenComponentKeys,
                         columns = drawerColumns,
                         iconSizeDp = drawerIconSizeDp,
                         iconShape = drawerIconShape,
@@ -558,7 +556,7 @@ fun SearchContent(
                         onShareApp = onShareApp,
                         onAppInfo = onAppInfo,
                         onRenameApp = onRenameApp,
-                        onSetAppHidden = onSetAppHidden,
+                        onSetAppBlocked = onSetAppBlocked,
                         onOpenAppStore = onOpenAppStore,
                         onUninstallApp = onUninstallApp,
                     )
@@ -579,7 +577,6 @@ fun SearchContent(
                     SectionLabel("所有应用")
                     AppGrid(
                         apps = results,
-                        hiddenComponentKeys = hiddenComponentKeys,
                         columns = drawerColumns,
                         iconSizeDp = drawerIconSizeDp,
                         iconShape = drawerIconShape,
@@ -592,7 +589,7 @@ fun SearchContent(
                         onShareApp = onShareApp,
                         onAppInfo = onAppInfo,
                         onRenameApp = onRenameApp,
-                        onSetAppHidden = onSetAppHidden,
+                        onSetAppBlocked = onSetAppBlocked,
                         onOpenAppStore = onOpenAppStore,
                         onUninstallApp = onUninstallApp,
                     )
@@ -1026,7 +1023,6 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun AppGrid(
     apps: List<InstalledApp>,
-    hiddenComponentKeys: Set<String>,
     columns: Int,
     iconSizeDp: Int,
     iconShape: Shape,
@@ -1039,7 +1035,7 @@ private fun AppGrid(
     onShareApp: (InstalledApp) -> Unit,
     onAppInfo: (InstalledApp) -> Unit,
     onRenameApp: (InstalledApp, String?) -> Unit,
-    onSetAppHidden: (InstalledApp, Boolean) -> Unit,
+    onSetAppBlocked: (InstalledApp, Boolean) -> Unit,
     onOpenAppStore: (InstalledApp) -> Unit,
     onUninstallApp: (InstalledApp) -> Unit,
 ) {
@@ -1067,7 +1063,6 @@ private fun AppGrid(
         items(items = apps, key = InstalledApp::componentKey) { app ->
             SearchResultTile(
                 app = app,
-                isHidden = app.componentKey in hiddenComponentKeys,
                 iconSizeDp = iconSizeDp,
                 iconShape = iconShape,
                 showLabels = showLabels,
@@ -1078,7 +1073,7 @@ private fun AppGrid(
                 onShare = { onShareApp(app) },
                 onInfo = { onAppInfo(app) },
                 onRename = { name -> onRenameApp(app, name) },
-                onSetHidden = { hidden -> onSetAppHidden(app, hidden) },
+                onBlock = { onSetAppBlocked(app, true) },
                 onOpenStore = { onOpenAppStore(app) },
                 onUninstall = { onUninstallApp(app) },
             )
@@ -1090,7 +1085,6 @@ private fun AppGrid(
 @Composable
 private fun SearchResultTile(
     app: InstalledApp,
-    isHidden: Boolean,
     iconSizeDp: Int,
     iconShape: Shape,
     showLabels: Boolean,
@@ -1101,7 +1095,7 @@ private fun SearchResultTile(
     onShare: () -> Unit,
     onInfo: () -> Unit,
     onRename: (String?) -> Unit,
-    onSetHidden: (Boolean) -> Unit,
+    onBlock: () -> Unit,
     onOpenStore: () -> Unit,
     onUninstall: () -> Unit,
 ) {
@@ -1128,7 +1122,7 @@ private fun SearchResultTile(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = app.label,
-                    color = if (isHidden) OnHomeSecondary.copy(alpha = 0.55f) else OnHomePrimary,
+                    color = OnHomePrimary,
                     fontSize = labelSizeSp.sp,
                     textAlign = TextAlign.Center,
                     maxLines = if (allowLabelWrap) 2 else 1,
@@ -1139,14 +1133,13 @@ private fun SearchResultTile(
 
         AppContextMenu(
             app = app,
-            isHidden = isHidden,
             expanded = showMenu,
             menuWidthDp = menuWidthDp,
             onDismiss = { showMenu = false },
             onShare = onShare,
             onInfo = onInfo,
             onRename = onRename,
-            onSetHidden = onSetHidden,
+            onBlock = onBlock,
             onOpenStore = onOpenStore,
             onUninstall = onUninstall,
         )

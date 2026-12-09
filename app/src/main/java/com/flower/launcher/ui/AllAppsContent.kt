@@ -94,34 +94,21 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun AllAppsContent(
     catalog: AppDrawerCatalog,
-    showHiddenOnly: Boolean,
-    openSheetRequest: Int = 0,
     sortMode: DrawerSortMode,
     preferences: LauncherPreferences,
     gridState: LazyGridState,
     nativeGridScrollEnabled: Boolean = true,
-    onSortModeChange: (DrawerSortMode) -> Unit,
     onLaunchApp: (InstalledApp) -> Unit,
     onOpenSearch: () -> Unit,
-    onOpenDrawerSettings: () -> Unit,
     onOpenFullAppsSettings: () -> Unit,
-    onShowHiddenApps: () -> Unit,
-    onShowAllApps: () -> Unit,
     onShareApp: (InstalledApp) -> Unit,
     onAppInfo: (InstalledApp) -> Unit,
     onRenameApp: (InstalledApp, String?) -> Unit,
-    onSetAppHidden: (InstalledApp, Boolean) -> Unit,
+    onSetAppBlocked: (InstalledApp, Boolean) -> Unit,
     onOpenAppStore: (InstalledApp) -> Unit,
     onUninstallApp: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showSheet by remember { mutableStateOf(false) }
-    LaunchedEffect(openSheetRequest) {
-        if (openSheetRequest > 0) showSheet = true
-    }
-    var showSortDialog by remember { mutableStateOf(false) }
-    var showPrivateSpaceDialog by remember { mutableStateOf(false) }
-
     // Other modes intentionally retain their previous source order.
     val displayed = if (sortMode == DrawerSortMode.Name) catalog.alphabetical else catalog.original
     val displayedApps = displayed.apps
@@ -220,7 +207,7 @@ internal fun AllAppsContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (showHiddenOnly) "显示隐藏应用" else "所有应用",
+                        text = "所有应用",
                         color = OnHomePrimary,
                         fontSize = 25.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -230,7 +217,7 @@ internal fun AllAppsContent(
                         Icons.Default.MoreVert,
                         contentDescription = "应用抽屉设置",
                         tint = OnHomePrimary,
-                        modifier = Modifier.size(34.dp).clickable { showSheet = true }.padding(5.dp),
+                        modifier = Modifier.size(34.dp).clickable { onOpenFullAppsSettings() }.padding(5.dp),
                     )
                 }
             }
@@ -238,7 +225,7 @@ internal fun AllAppsContent(
             if (displayedApps.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        if (showHiddenOnly) "您尚未隐藏任何图标\n要隐藏图标，请长按某个图标然后选择“隐藏”" else "没有应用",
+                        "没有应用",
                         color = OnHomeSecondary,
                         textAlign = TextAlign.Center,
                         fontSize = 16.sp,
@@ -278,13 +265,12 @@ internal fun AllAppsContent(
                                     labelSizeSp = preferences.drawerLabelSizeSp,
                                     allowLabelWrap = preferences.drawerAllowLabelWrap,
                                     iconShape = drawerShape,
-                                    isHidden = showHiddenOnly,
                                     menuWidthDp = preferences.appMenuWidthDp,
                                     onClick = { onLaunchApp(entry.app) },
                                     onShare = { onShareApp(entry.app) },
                                     onInfo = { onAppInfo(entry.app) },
                                     onRename = { name -> onRenameApp(entry.app, name) },
-                                    onSetHidden = { hidden -> onSetAppHidden(entry.app, hidden) },
+                                    onBlock = { onSetAppBlocked(entry.app, true) },
                                     onOpenStore = { onOpenAppStore(entry.app) },
                                     onUninstall = { onUninstallApp(entry.app) },
                                 )
@@ -330,59 +316,6 @@ internal fun AllAppsContent(
                 }
             }
         }
-
-        if (showSheet) {
-            ScaledUiContent(preferences.uiScalePercent.coerceIn(70, 110) / 100f) {
-                DrawerSettingsSheet(
-                    onDismiss = { showSheet = false },
-                    onSwipeUp = {
-                        showSheet = false
-                        onOpenFullAppsSettings()
-                    },
-                    onSort = {
-                        showSheet = false
-                        showSortDialog = true
-                    },
-                    onPrivateSpace = {
-                        showSheet = false
-                        showPrivateSpaceDialog = true
-                    },
-                    onHiddenApps = {
-                        showSheet = false
-                        if (showHiddenOnly) onShowAllApps() else onShowHiddenApps()
-                    },
-                    onGrid = {
-                        showSheet = false
-                        onOpenDrawerSettings()
-                    },
-                )
-            }
-        }
-    }
-
-    if (showSortDialog) {
-        DrawerSortDialog(
-            selected = sortMode,
-            onDismiss = { showSortDialog = false },
-            onSelect = {
-                onSortModeChange(it)
-                showSortDialog = false
-            },
-        )
-    }
-
-    if (showPrivateSpaceDialog) {
-        AlertDialog(
-            onDismissRequest = { showPrivateSpaceDialog = false },
-            icon = { Icon(Icons.Default.Lock, contentDescription = null) },
-            title = { Text("创建私密空间") },
-            text = {
-                Text("私密空间可让您安全地存储应用和数据，从主页和应用中隐藏。您需要先在设备设置中创建此空间，然后才能在 FlowerLauncher 中进行使用。")
-            },
-            confirmButton = {
-                TextButton(onClick = { showPrivateSpaceDialog = false }) { Text("知道了") }
-            },
-        )
     }
 }
 
@@ -395,13 +328,12 @@ private fun DrawerAppTile(
     labelSizeSp: Int,
     allowLabelWrap: Boolean,
     iconShape: Shape,
-    isHidden: Boolean,
     menuWidthDp: Int,
     onClick: () -> Unit,
     onShare: () -> Unit,
     onInfo: () -> Unit,
     onRename: (String?) -> Unit,
-    onSetHidden: (Boolean) -> Unit,
+    onBlock: () -> Unit,
     onOpenStore: () -> Unit,
     onUninstall: () -> Unit,
 ) {
@@ -459,14 +391,13 @@ private fun DrawerAppTile(
 
         AppContextMenu(
             app = app,
-            isHidden = isHidden,
             expanded = showMenu,
             menuWidthDp = menuWidthDp,
             onDismiss = { showMenu = false },
             onShare = onShare,
             onInfo = onInfo,
             onRename = onRename,
-            onSetHidden = onSetHidden,
+            onBlock = onBlock,
             onOpenStore = onOpenStore,
             onUninstall = onUninstall,
         )
@@ -607,110 +538,6 @@ private fun buildDrawerGridEntries(
             add(DrawerGridEntry.App(app))
         }
     }
-}
-
-@Composable
-private fun DrawerSettingsSheet(
-    onDismiss: () -> Unit,
-    onSwipeUp: () -> Unit,
-    onSort: () -> Unit,
-    onPrivateSpace: () -> Unit,
-    onHiddenApps: () -> Unit,
-    onGrid: () -> Unit,
-) {
-    var drag by remember { mutableFloatStateOf(0f) }
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onDismiss),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = {})
-                .pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragStart = { drag = 0f },
-                        onVerticalDrag = { change, amount ->
-                            change.consume()
-                            drag += amount
-                        },
-                        onDragEnd = {
-                            if (drag < -72.dp.toPx()) onSwipeUp()
-                            drag = 0f
-                        },
-                        onDragCancel = { drag = 0f },
-                    )
-                }
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .background(Color(0xFF25262B))
-                .navigationBarsPadding()
-                .padding(horizontal = 28.dp, vertical = 18.dp),
-        ) {
-            Box(
-                Modifier.width(62.dp).height(5.dp).clip(RoundedCornerShape(99.dp)).background(Color(0x66FFFFFF)).align(Alignment.CenterHorizontally)
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("应用网格", color = OnHomePrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Icon(Icons.Default.Lock, null, tint = OnHomePrimary, modifier = Modifier.size(34.dp))
-            }
-            Spacer(Modifier.height(20.dp))
-            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-            DrawerSheetRow(Icons.Default.Apps, "启用自动应用排序", onSort)
-            DrawerSheetRow(Icons.Default.Sort, "排序", onSort)
-            DrawerSheetRow(Icons.Default.Lock, "创建私密空间", onPrivateSpace)
-            DrawerSheetRow(Icons.Default.Visibility, "显示隐藏应用", onHiddenApps)
-            DrawerSheetRow(Icons.Default.GridView, "应用网格", onGrid)
-        }
-    }
-}
-
-@Composable
-private fun DrawerSheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
-    Column(Modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = Color(0xFF3E9BFF), modifier = Modifier.size(30.dp))
-        Spacer(Modifier.height(8.dp))
-        Text(title, color = OnHomePrimary, fontSize = 15.sp)
-    }
-}
-
-@Composable
-private fun DrawerSheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 17.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = OnHomePrimary, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.width(22.dp))
-        Text(title, color = OnHomePrimary, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun DrawerSortDialog(
-    selected: DrawerSortMode,
-    onDismiss: () -> Unit,
-    onSelect: (DrawerSortMode) -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("排序") },
-        text = {
-            Column {
-                DrawerSortMode.entries.forEach { mode ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = mode == selected, onClick = { onSelect(mode) })
-                        Spacer(Modifier.width(8.dp))
-                        Text(mode.label, fontSize = 17.sp)
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-    )
 }
 
 enum class DrawerSortMode(val label: String) {

@@ -11,13 +11,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -47,19 +46,18 @@ import com.flower.launcher.ui.theme.OnHomePrimary
 @Composable
 internal fun AppContextMenu(
     app: InstalledApp,
-    isHidden: Boolean,
     expanded: Boolean,
     menuWidthDp: Int,
     onDismiss: () -> Unit,
     onShare: () -> Unit,
     onInfo: () -> Unit,
     onRename: (String?) -> Unit,
-    onSetHidden: (Boolean) -> Unit,
+    onBlock: () -> Unit,
     onOpenStore: () -> Unit,
     onUninstall: () -> Unit,
 ) {
     var showRenameDialog by remember { mutableStateOf(false) }
-    var showHideDialog by remember { mutableStateOf(false) }
+    var showBlockDialog by remember { mutableStateOf(false) }
     var renameText by remember(app.label) { mutableStateOf(app.label) }
 
     DropdownMenu(
@@ -97,17 +95,11 @@ internal fun AppContextMenu(
             },
         )
         DropdownMenuItem(
-            text = { Text(if (isHidden) "取消隐藏" else "隐藏", color = OnHomePrimary) },
-            leadingIcon = {
-                Icon(
-                    if (isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                    null,
-                    tint = OnHomePrimary,
-                )
-            },
+            text = { Text("加入应用黑名单", color = OnHomePrimary) },
+            leadingIcon = { Icon(Icons.Default.Block, null, tint = OnHomePrimary) },
             onClick = {
                 onDismiss()
-                if (isHidden) onSetHidden(false) else showHideDialog = true
+                showBlockDialog = true
             },
         )
         DropdownMenuItem(
@@ -156,25 +148,25 @@ internal fun AppContextMenu(
         )
     }
 
-    if (showHideDialog) {
+    if (showBlockDialog) {
         AlertDialog(
-            onDismissRequest = { showHideDialog = false },
-            title = { Text("您隐藏了一个应用") },
+            onDismissRequest = { showBlockDialog = false },
+            title = { Text("加入应用黑名单") },
             text = {
                 Column {
-                    Text("它将不会出现在你的应用页面或搜索结果中。")
+                    Text("它将不会出现在你的应用抽屉或搜索结果中。")
                     Spacer(Modifier.height(10.dp))
-                    Text("你可以在搜索页面设置中打开“在搜索结果中显示隐藏的应用”来访问隐藏应用。")
+                    Text("可在搜索设置 → 应用黑名单中移出。")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showHideDialog = false }) { Text("取消") }
+                TextButton(onClick = { showBlockDialog = false }) { Text("取消") }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onSetHidden(true)
-                        showHideDialog = false
+                        onBlock()
+                        showBlockDialog = false
                     },
                 ) { Text("确定") }
             },
